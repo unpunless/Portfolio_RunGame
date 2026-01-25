@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\Kwon\\Documents\\GitHub\\Portfolio_RunGame\\RunGame_Project\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{2E4F95D7-FAD6-6906-5E1E-EE1F97E5761D}|Assembly-CSharp.csproj|c:\\users\\kwon\\documents\\github\\portfolio_rungame\\rungame_project\\assets\\prefab\\newplayablebehaviour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E4F95D7-FAD6-6906-5E1E-EE1F97E5761D}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\newplayablebehaviour.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{2E4F95D7-FAD6-6906-5E1E-EE1F97E5761D}|Assembly-CSharp.csproj|c:\\users\\kwon\\documents\\github\\portfolio_rungame\\rungame_project\\assets\\scripts\\playerctrl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{2E4F95D7-FAD6-6906-5E1E-EE1F97E5761D}|Assembly-CSharp.csproj|solutionrelative:assets\\scripts\\playerctrl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -19,12 +23,25 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "NewPlayableBehaviour.cs",
+              "DocumentMoniker": "C:\\Users\\Kwon\\Documents\\GitHub\\Portfolio_RunGame\\RunGame_Project\\Assets\\Prefab\\NewPlayableBehaviour.cs",
+              "RelativeDocumentMoniker": "Assets\\Prefab\\NewPlayableBehaviour.cs",
+              "ToolTip": "C:\\Users\\Kwon\\Documents\\GitHub\\Portfolio_RunGame\\RunGame_Project\\Assets\\Prefab\\NewPlayableBehaviour.cs",
+              "RelativeToolTip": "Assets\\Prefab\\NewPlayableBehaviour.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwYAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-25T16:13:12.232Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
               "Title": "PlayerCtrl.cs",
               "DocumentMoniker": "C:\\Users\\Kwon\\Documents\\GitHub\\Portfolio_RunGame\\RunGame_Project\\Assets\\Scripts\\PlayerCtrl.cs",
               "RelativeDocumentMoniker": "Assets\\Scripts\\PlayerCtrl.cs",
               "ToolTip": "C:\\Users\\Kwon\\Documents\\GitHub\\Portfolio_RunGame\\RunGame_Project\\Assets\\Scripts\\PlayerCtrl.cs",
               "RelativeToolTip": "Assets\\Scripts\\PlayerCtrl.cs",
-              "ViewState": "AQIAAGUAAAAAAAAAAAAAABsBAAAQAAAA",
+              "ViewState": "AgIAAGIAAAAAAAAAAABIwBsBAAAQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2024-06-19T17:20:05.343Z",
               "EditorCaption": ""
