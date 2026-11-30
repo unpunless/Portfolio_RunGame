@@ -15,9 +15,9 @@ public class Coin_Ctrl : MonoBehaviour
 
     public CoinType coinType = CoinType.Coin1;
 
-    Vector3 m_CurPos;           //À§Ä¡ °è»ê¿ë º¯¼ö
-    Vector3 m_SpawnPos;         //½ºÆù À§Ä¡
-    Vector3 m_DirVec;           //ÀÌµ¿ ¹æÇâ °è»ê¿ë º¯¼ö
+    Vector3 m_CurPos;           //ìœ„ì¹˜ ê³„ì‚°ìš© ë³€ìˆ˜
+    Vector3 m_SpawnPos;         //ìŠ¤í° ìœ„ì¹˜
+    Vector3 m_DirVec;           //ì´ë™ ë°©í–¥ ê³„ì‚°ìš© ë³€ìˆ˜
 
     // Start is called before the first frame update
     void Start()
@@ -69,7 +69,8 @@ public class Coin_Ctrl : MonoBehaviour
         m_CurPos = transform.position;
         m_DirVec = Vector3.left;
 
-        m_CurPos += m_DirVec * a_MoveSpeed * Time.deltaTime;
+        float speedMultiplier = m_RefPlayer != null && m_RefPlayer.IsSpeedup ? 2.0f : 1.0f;
+        m_CurPos += m_DirVec * a_MoveSpeed * speedMultiplier * Time.deltaTime;
         transform.position = m_CurPos;
     }
 
@@ -83,6 +84,6 @@ public class Coin_Ctrl : MonoBehaviour
     public void CheckOutOfBounds()
     {
         if (transform.position.x < CameraResolution.m_ScreenWMin.x - 2.0f)
-            Destroy(gameObject); // È­¸éÀ» ¹ş¾î³ª¸é »èÁ¦
+            Destroy(gameObject); // í™”ë©´ì„ ë²—ì–´ë‚˜ë©´ ì‚­ì œ
     }
 }

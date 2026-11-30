@@ -8,28 +8,26 @@ public class SkPlayerNode : MonoBehaviour
     [HideInInspector] public SkillType m_SkType = SkillType.Skill_Count;
     [HideInInspector] public int m_CurSkCount = 0;
 
-    public Image m_RootBtnImg;  //Root¸¦ ¹öÆ°À¸·Î ¸¸µé¾úÀ¸¹Ç·Î ¹öÆ° ¹éÀÌ¹ÌÁö Á¢±Ù¿ë º¯¼ö
-    public Text m_ShortcutText; //´ÜÃàÅ° ÅØ½ºÆ®
-    public Text m_LvText;       //ÇöÀç ½ºÅ³ÀÇ ·¹º§À» Ç¥½ÃÇØ ÁÙ ÅØ½ºÆ®
-    public Text m_SkCountText;  //½ºÅ³ Ä«¿îÆ® ÅØ½ºÆ®
-    public Image m_SkIconImg;   //Ä³¸¯ÅÍ ¾ÆÀÌÄÜ ÀÌ¹ÌÁö
+    public Image m_RootBtnImg;  //Rootç‘œ?è¸°ê¾ªë“‰?ì‡°ì¤ˆ ï§ëš®ë±¾?ë‰ì‘èª˜Â€æ¿¡?è¸°ê¾ªë“‰ è«›ê¹†ì” èª˜ëª„? ?ë¬ë ??è¹‚Â€??
+    public Text m_ShortcutText; //?â‘¥í…???ë¿ë’ª??
+    public Text m_LvText;       //?ê¾©ì˜± ?ã…½ê¶—???ëˆêº¼???ì’–ë–†??ä»¥??ë¿ë’ª??
+    public Text m_SkCountText;  //?ã…½ê¶— ç§»ëŒìŠ«???ë¿ë’ª??
+    public Image m_SkIconImg;   //ï§¦ë¨®â”ƒ???ê¾©ì” è‚„??ëŒ€?ï§Â€
 
     // Start is called before the first frame update
     void Start()
     {
-        //ÀÌ ¹öÆ°À» ´­·¯¼­ ½ºÅ³À» »ç¿ëÇÏ°Ô ±¸Çö
+        //??è¸°ê¾ªë“‰???ëš®ìœ­???ã…½ê¶—???ÑŠìŠœ?ì„ì¾¶ æ´Ñ‹ì½
         Button a_BtnCom = this.GetComponent<Button>();
         if (a_BtnCom != null)
             a_BtnCom.onClick.AddListener(() =>
             {
                 if (GlobalValue.m_SkDataList[(int)m_SkType].m_CurSkillCount <= 0)
-                    return; //º¸À¯ÇÏ°í ÀÖ´Â ½ºÅ³ ¼ÒÁøÀ¸·Î »ç¿ëÇÒ ¼ö ¾øÀ½
+                    return; //è¹‚ëŒì‘€?ì„í€¬ ?ëˆë’— ?ã…½ê¶— ?ëš¯ì­Š?ì‡°ì¤ˆ ?ÑŠìŠœ?????ë†ì“¬
 
                 PlayerCtrl a_Hero = GameObject.FindObjectOfType<PlayerCtrl>();
-                if (a_Hero != null)
-                    a_Hero.UseSkill(m_SkType);
-
-                Refresh_UI(m_SkType);
+                if (a_Hero != null && a_Hero.UseSkill(m_SkType))
+                    Refresh_UI(m_SkType);
             });
 
     }//void Start()
@@ -38,7 +36,7 @@ public class SkPlayerNode : MonoBehaviour
     {
         m_SkType = a_SkInfo.m_SkType;
 
-        // µğ¹ö±ë ¸Ş½ÃÁö Ãß°¡
+        // ?ë¶¾ì¾­æº?ï§ë¶¿ë–†ï§Â€ ç•°ë¶½?
         Debug.Log("Loading image for SkType: " + m_SkType);
 
         m_SkIconImg.sprite = GlobalValue.m_Bag.Find(sk => sk.m_SkType == m_SkType)?.m_IconImg;
@@ -52,10 +50,10 @@ public class SkPlayerNode : MonoBehaviour
             Debug.LogError("Failed to load sprite for SkType: " + m_SkType);
         }
 
-        m_SkIconImg.GetComponent<RectTransform>().sizeDelta =
-                            new Vector2(a_SkInfo.m_IconSize.x * 103.0f, 103.0f);
+        m_SkIconImg.preserveAspect = true;
+        m_SkIconImg.GetComponent<RectTransform>().sizeDelta = new Vector2(112.0f, 112.0f);
 
-        //½ºÇÁ¶óÀÌÆ® »çÀÌÁî ÀÌ¹ÌÁöÀÇ ºñÀ²¿¡ ¸Â°Ô Á¶Á¤
+        //?ã…½ë´½?ì‡±ì” ???ÑŠì” ï§??ëŒ€?ï§Â€??é®ê¾©ì‘‰??ï§ìšŠì¾¶ è­°ê³—ì ™
         m_CurSkCount = a_SkInfo.m_Level;
         m_LvText.text = "Lv " + a_SkInfo.m_Level.ToString();
         m_SkCountText.text = m_CurSkCount.ToString() +

@@ -32,6 +32,8 @@ public class SkillCool_Ctrl : MonoBehaviour
     {
         m_SkType = a_SkType;
         Icon_Img.sprite = m_IconImg[(int)m_SkType];
+        Icon_Img.preserveAspect = true;
+        Icon_Img.rectTransform.sizeDelta = new Vector2(120.0f, 120.0f);
 
         Skill_Time = a_Time;
         Skill_Duration = a_During;

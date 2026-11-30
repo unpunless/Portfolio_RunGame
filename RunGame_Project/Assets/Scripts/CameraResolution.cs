@@ -9,8 +9,8 @@ public class CameraResolution : MonoBehaviour
     public static Vector3 m_ScreenWMax = new Vector3(10.0f, 5.0f, 0.0f);
     //스크린의 월드 좌표
 
-    // Start is called before the first frame update
-    void Start()
+    // Prepare screen bounds before player movement starts.
+    void Awake()
     {
         Camera camera = GetComponent<Camera>();
         Rect rect = camera.rect;
@@ -40,7 +40,7 @@ public class CameraResolution : MonoBehaviour
         //카메라 화면 우측상단(화면최대값) 코너의 월드 좌표
         //---- 스크린의 월드 좌표 구하기
 
-    }//void Start()
+    }//void Awake()
 
     // Update is called once per frame
     void Update()

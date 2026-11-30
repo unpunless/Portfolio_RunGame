@@ -54,6 +54,7 @@ public class Store_Mgr : MonoBehaviour
             a_ItemObj.transform.SetParent(m_Item_ScContent.transform, false);
         }
         //----- 아이템 목록 추가
+        RestoreSelectedSkillNodes();
     }
 
     // Update is called once per frame
@@ -74,26 +75,79 @@ public class Store_Mgr : MonoBehaviour
 
     public void SelectSkill(SkillType selectedType)
     {
-        GlobalValue.SelectedSkill(selectedType);
-
-        if (selectedType < SkillType.Skill_0 || SkillType.Skill_Count <= selectedType)
+        if (selectedType < SkillType.Skill_0 || selectedType >= SkillType.Skill_Count)
             return;
 
-        // 이미 선택된 스킬 노드 개수가 3개 이상이면 추가하지 않음
-        if (selectedSkillNodes.Count >= 3)
+        Skill_Info skill = GlobalValue.m_SkDataList[(int)selectedType];
+        if (skill.m_Level <= 0)
+        {
+            MessageOnOff("먼저 스킬을 구매해주세요.");
             return;
+        }
 
-        // 선택된 스킬을 SkSmallNode에 추가
-        GameObject smallNodeObj = Instantiate(m_Small_NodeObj);
-        SkSmallNode smallNode = smallNodeObj.GetComponent<SkSmallNode>();
-        smallNode.InitState(selectedType);
-        smallNodeObj.transform.SetParent(m_Small_ScContent.transform, false);
+        if (GlobalValue.m_Bag.Contains(skill))
+        {
+            MessageOnOff("이미 선택된 스킬입니다.");
+            return;
+        }
 
-        // 선택된 스킬 노드를 리스트에 추가
-        selectedSkillNodes.Add(smallNode);
+        if (GlobalValue.m_Bag.Count >= 3)
+        {
+            MessageOnOff("장착 스킬은 최대 3개까지 선택할 수 있습니다.");
+            return;
+        }
 
+        if (GlobalValue.SelectedSkill(selectedType))
+            CreateSelectedSkillNode(skill);
     }
 
+    public void RemoveSkill(SkillType skillType)
+    {
+        if (!GlobalValue.RemoveSelectedSkill(skillType))
+            return;
+
+        for (int i = 0; i < selectedSkillNodes.Count; i++)
+        {
+            if (selectedSkillNodes[i] != null && selectedSkillNodes[i].m_SkType == skillType)
+            {
+                SkSmallNode node = selectedSkillNodes[i];
+                selectedSkillNodes.RemoveAt(i);
+                Destroy(node.gameObject);
+                break;
+            }
+        }
+    }
+
+    void RestoreSelectedSkillNodes()
+    {
+        if (selectedSkillNodes == null)
+            selectedSkillNodes = new List<SkSmallNode>();
+        else
+            selectedSkillNodes.Clear();
+
+        if (m_Small_ScContent == null || m_Small_NodeObj == null)
+            return;
+
+        foreach (Skill_Info skill in GlobalValue.m_Bag)
+            CreateSelectedSkillNode(skill);
+    }
+
+    void CreateSelectedSkillNode(Skill_Info skill)
+    {
+        GameObject nodeObject = Instantiate(m_Small_NodeObj);
+        nodeObject.transform.SetParent(m_Small_ScContent.transform, false);
+
+        SkSmallNode node = nodeObject.GetComponent<SkSmallNode>();
+        if (node == null)
+        {
+            Destroy(nodeObject);
+            return;
+        }
+
+        node.InitState(skill.m_SkType);
+        node.SkState(skill.m_Level);
+        selectedSkillNodes.Add(node);
+    }
     public void BuySkillitem(SkillType a_SkType)
     { //리스트뷰에 있는 캐릭터 가격버튼을 눌러 구입시도를 한 경우
 
@@ -192,6 +246,9 @@ public class Store_Mgr : MonoBehaviour
 
     void MessageOnOff(string Mess = "", bool isOn = true)
     {
+        if (MessageText == null)
+            return;
+
         if (isOn == true)
         {
             MessageText.text = Mess;

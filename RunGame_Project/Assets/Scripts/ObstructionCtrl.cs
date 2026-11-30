@@ -15,19 +15,12 @@ public class ObstructionCtrl : MonoBehaviour
     public ObstrucType obstrucType = ObstrucType.OT_Cactus;
     float base_speed;
 
-    Vector3 m_CurPos;           //À§Ä¡ °è»ê¿ë º¯¼ö
-    Vector3 m_SpawnPos;         //½ºÆù À§Ä¡
-    Vector3 m_DirVec;           //ÀÌµ¿ ¹æÇâ °è»ê¿ë º¯¼ö
+    Vector3 m_CurPos;           //ìœ„ì¹˜ ê³„ì‚°ìš© ë³€ìˆ˜
+    Vector3 m_SpawnPos;         //ìŠ¤í° ìœ„ì¹˜
+    Vector3 m_DirVec;           //ì´ë™ ë°©í–¥ ê³„ì‚°ìš© ë³€ìˆ˜
 
     PlayerCtrl m_RefPlayer = null;
     Bomb_Ctrl m_RefBomb = null;
-
-    public static ObstructionCtrl Inst = null;
-
-    void Awake()
-    {
-        Inst = this;
-    }
 
     // Start is called before the first frame update
     void Start()
@@ -36,6 +29,12 @@ public class ObstructionCtrl : MonoBehaviour
         m_RefBomb = GameObject.FindObjectOfType<Bomb_Ctrl>();
 
         m_SpawnPos = this.transform.position;
+
+        // Drop each collectible once; spawning in Update created overlapping trails.
+        if (obstrucType == ObstrucType.OT_UpsetCactus)
+            GameSc_Mgr.Inst.SpawnHeart(transform.position);
+        else
+            GameSc_Mgr.Inst.SpawnCoin(transform.position);
     }
 
     // Update is called once per frame
@@ -61,7 +60,6 @@ public class ObstructionCtrl : MonoBehaviour
         if (obstrucType == ObstrucType.OT_Cactus)
         {
             MoveLeft(3.0f);
-            GameSc_Mgr.Inst.SpawnCoin(transform.position);
         }
     }
 
@@ -70,7 +68,6 @@ public class ObstructionCtrl : MonoBehaviour
         if (obstrucType == ObstrucType.OT_CactusTwin)
         {
             MoveLeft(5.0f);
-            GameSc_Mgr.Inst.SpawnCoin(transform.position);
         }
     }
 
@@ -79,7 +76,6 @@ public class ObstructionCtrl : MonoBehaviour
         if (obstrucType == ObstrucType.OT_Cloud)
         {
             MoveLeft(3.5f);
-            GameSc_Mgr.Inst.SpawnCoin(transform.position);
         }
     }
 
@@ -88,7 +84,6 @@ public class ObstructionCtrl : MonoBehaviour
         if (obstrucType == ObstrucType.OT_UpsetCactus)
         {
             MoveLeft(3.0f);
-            GameSc_Mgr.Inst.SpawnHeart(transform.position);
         }
     }
     void MoveLeft(float speed)
@@ -96,20 +91,16 @@ public class ObstructionCtrl : MonoBehaviour
         base_speed = speed;
 
         m_CurPos = transform.position;
-        m_DirVec = Vector3.left; // ¿ŞÂÊÀ¸·Î ÀÌµ¿ÇÏ´Â ¹æÇâ ¼³Á¤
+        m_DirVec = Vector3.left; // ì™¼ìª½ìœ¼ë¡œ ì´ë™í•˜ëŠ” ë°©í–¥ ì„¤ì •
 
-        m_CurPos += m_DirVec * speed * Time.deltaTime; // ÀÔ·ÂµÈ ¼Óµµ·Î ÀÌµ¿
-        transform.position = m_CurPos; // À§Ä¡ ¾÷µ¥ÀÌÆ®
-    }
-
-    public void UpdateSpeed(float speedMultiplier)
-    {
-        float multiple_speed = base_speed * speedMultiplier;
+        float speedMultiplier = m_RefPlayer != null && m_RefPlayer.IsSpeedup ? 2.0f : 1.0f;
+        m_CurPos += m_DirVec * speed * speedMultiplier * Time.deltaTime; // ì…ë ¥ëœ ì†ë„ë¡œ ì´ë™
+        transform.position = m_CurPos; // ìœ„ì¹˜ ì—…ë°ì´íŠ¸
     }
 
     public void CheckOutOfBounds()
     {
         if (transform.position.x < CameraResolution.m_ScreenWMin.x - 2.0f)
-            Destroy(gameObject); // È­¸éÀ» ¹ş¾î³ª¸é »èÁ¦
+            Destroy(gameObject); // í™”ë©´ì„ ë²—ì–´ë‚˜ë©´ ì‚­ì œ
     }
 }

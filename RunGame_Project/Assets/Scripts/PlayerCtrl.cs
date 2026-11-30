@@ -14,90 +14,124 @@ public class PlayerCtrl : MonoBehaviour
     public Button JumpBtn;
 
     float h = 0.0f;
-    float v = 0.0f;
+    bool m_TouchLeftHeld = false;
+    bool m_TouchRightHeld = false;
     float moveSpeed = 7.0f;
-    Vector3 moveDir = Vector3.zero;
 
     public float jumpForce = 9;
+    public float jumpGravityScale = 1.5f;
     private bool isJumping = false;
+    private bool isGrounded = false;
+    private Vector2 startPosition;
     int jumpCnt;
 
-    //--- ÁÖÀÎ°øÀÌ ÁöÇü ¹ÛÀ¸·Î ³ª°¥ ¼ö ¾øµµ·Ï ¸·±â À§ÇÑ º¯¼ö
+    //--- ì£¼ì¸ê³µì´ ì§€??ë°–ìœ¼ï¿½??ï¿½ê°ˆ ???ï¿½ë„ï¿½?ë§‰ê¸° ?ï¿½í•œ ë³€??
     Vector3 HalfSize = Vector3.zero;
-    Vector3 m_CacCurPos = Vector3.zero;
-    //--- ÁÖÀÎ°øÀÌ ÁöÇü ¹ÛÀ¸·Î ³ª°¥ ¼ö ¾øµµ·Ï ¸·±â À§ÇÑ º¯¼ö
+    //--- ì£¼ì¸ê³µì´ ì§€??ë°–ìœ¼ï¿½??ï¿½ê°ˆ ???ï¿½ë„ï¿½?ë§‰ê¸° ?ï¿½í•œ ë³€??
 
-    //--- ÁÖÀÎ°ø Ã¼·Â º¯¼ö
+    //--- ì£¼ì¸ï¿½?ì²´ë ¥ ë³€??
     float m_hp = 3.0f;
     [HideInInspector] public float m_CurHp = 3.0f;
     public Image[] m_hpImage;
-    //--- ÁÖÀÎ°ø Ã¼·Â º¯¼ö
+    //--- ì£¼ì¸ï¿½?ì²´ë ¥ ë³€??
 
-    //--- ½¯µå
+    //--- ?ï¿½ë“œ
     float m_SdOnTime = 0.0f;
     float m_SdDuration = 5.0f;
     public GameObject ShieldObj = null;
-    //--- ½¯µå
+    //--- ?ï¿½ë“œ
 
-    //--- ÀÚ¼®
+    //--- ?ï¿½ì„
     [HideInInspector] public bool IsMagnet = false;
     [HideInInspector] public Coin_Ctrl m_RefCoin = null;
     float m_Magnet_OnTime = 0.0f;
     float m_MagnetDur = 10.0f;
-    //--- ÀÚ¼®
+    //--- ?ï¿½ì„
 
-    //-- °Å´ëÈ­
+    //-- ê±°ï¿½???
     float m_Giant_OnTime = 0.0f;
-    float m_GiangDur = 8.0f;
+    float m_GiantDur = 10.0f;
     public GameObject PlayerObj = null;
     public GameObject GiantObj = null;
-    //-- °Å´ëÈ­
+    //-- ê±°ï¿½???
 
-    //--- ºÎÈ°
+    //--- ë¶€??
     [HideInInspector] public bool IsRevive = false;
     public GameObject Player = null;
-    //--- ºÎÈ°
+    //--- ë¶€??
 
-    //--- ÆÄ±«
+    //--- ?ï¿½ê´´
     public GameObject m_BombPrefab = null;
-    //--- ÆÄ±«
+    //--- ?ï¿½ê´´
 
-    //--- ºñÇà
+    //--- ë¹„í–‰
     [HideInInspector] public bool IsFlying = false;
     float m_Fly_OnTime = 0.0f;
-    float m_FlyDur = 8.0f;
-    //--- ºñÇà
+    float m_FlyDur = 10.0f;
+    //--- ë¹„í–‰
 
-    //--- ½ºÇÇµå¾÷
+    //--- ?ï¿½í”¼?ï¿½ì—…
     [HideInInspector] public bool IsSpeedup = false;
     float m_Speedup_OnTime = 0.0f;
     float m_SpeedupDur = 10.0f;
-    //--- ½ºÇÇµå¾÷
+    //--- ?ï¿½í”¼?ï¿½ì—…
 
-    //--- ÄÚÀÎ È¹µæ 2¹è
+    //--- ì½”ì¸ ?ï¿½ë“ 2ï¿½?
     [HideInInspector] public bool IsDouble = false;
     float m_DoubleCoin_OnTime = 0.0f;
     float m_DoubleCoin_Dur = 10.0f;
-    //--- ÄÚÀÎ È¹µæ 2¹è
+    float m_Destroy_OnTime = 0.0f;
+    float m_DestroyDur = 3.0f;
+    float m_DestroyScanTimer = 0.0f;
+    float m_ReviveWindowTimer = 0.0f;
+    bool m_IsRevivePending = false;
+    float m_OriginalGravityScale = 1.5f;
+    Vector3 m_OriginalScale = Vector3.one;
+    //--- ì½”ì¸ ?ï¿½ë“ 2ï¿½?
 
     GameObject m_OverlapBlock = null;
+
+    void Awake()
+    {
+        startPosition = transform.position;
+    }
 
     // Start is called before the first frame update
     void Start()
     {
-        Time.timeScale = 1.0f; //¿ø·¡¼Óµµ·Î...
+        Time.timeScale = 1.0f; //?ï¿½ë˜?ï¿½ë„ï¿½?..
 
         this.rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.position = startPosition;
+            rb.velocity = Vector2.zero;
+            rb.angularVelocity = 0.0f;
+            rb.gravityScale = jumpGravityScale;
+            m_OriginalGravityScale = jumpGravityScale;
+            isGrounded = true;
+            jumpCnt = 0;
+        }
+        m_OriginalScale = transform.localScale;
 
-        //--- Ä³¸¯ÅÍÀÇ °¡·Î ¹İ»çÀÌÁî, »õ·Î ¹İ»çÀÌÁî ±¸ÇÏ±â
-        //¿ùµå¿¡ ±×·ÁÁø ½ºÇÁ¶óÀÌÆ® »çÀÌÁî ¾ò¾î¿À±â
+        //--- ìºë¦­?ï¿½ì˜ ê°€ï¿½?ë°˜ì‚¬?ï¿½ì¦ˆ, ?ï¿½ë¡œ ë°˜ì‚¬?ï¿½ì¦ˆ êµ¬í•˜ï¿½?
+        //?ï¿½ë“œ??ê·¸ë ¤ï¿½??ï¿½í”„?ï¿½ì´???ï¿½ì´ï¿½??ï¿½ì–´?ï¿½ê¸°
         SpriteRenderer sprRend = gameObject.GetComponentInChildren<SpriteRenderer>();
-        HalfSize.x = sprRend.bounds.size.x / 2.0f - 0.23f;  //¿©¹éÀÌ Ä¿¼­ Á¶±İ ÁÙÀÓ
-        HalfSize.y = sprRend.bounds.size.y / 2.0f - 0.05f;
+        HalfSize.x = sprRend.bounds.extents.x;
+        HalfSize.y = sprRend.bounds.extents.y;
         HalfSize.z = 1.0f;
-        //¿ùµå¿¡ ±×·ÁÁø ½ºÇÁ¶óÀÌÆ® »çÀÌÁî ¾ò¾î¿À±â
+        //?ï¿½ë“œ??ê·¸ë ¤ï¿½??ï¿½í”„?ï¿½ì´???ï¿½ì´ï¿½??ï¿½ì–´?ï¿½ê¸°
 
         this.animator = GetComponent<Animator>();
+
+        if (m_hpImage != null)
+        {
+            foreach (Image hpImage in m_hpImage)
+            {
+                if (hpImage != null)
+                    hpImage.preserveAspect = true;
+            }
+        }
 
         Debug.Log("jumpForce" + jumpForce);
 
@@ -105,38 +139,139 @@ public class PlayerCtrl : MonoBehaviour
         {
             JumpBtn.onClick.AddListener(Jump);
         }
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow))
         {
             Jump();
         }
 
-        h = Input.GetAxis("Horizontal"); // -1.0f ~ 1.0f
-        v = Input.GetAxis("Vertical");
-
-        if (h != 0.0f || v != 0.0f)
-        {
-            moveDir = new Vector3(h, v, 0);
-            if (1.0f < moveDir.magnitude)
-                moveDir.Normalize();
-
-            transform.position += moveDir * moveSpeed * Time.deltaTime;
-        }
+        h = Input.GetAxisRaw("Horizontal");
+        if (Mathf.Approximately(h, 0.0f))
+            h = (m_TouchRightHeld ? 1.0f : 0.0f) - (m_TouchLeftHeld ? 1.0f : 0.0f); // -1.0f ~ 1.0f
 
         Update_Skill();
+
+        if (m_IsRevivePending)
+        {
+            m_ReviveWindowTimer -= Time.deltaTime;
+            if (m_ReviveWindowTimer <= 0.0f)
+            {
+                m_IsRevivePending = false;
+                Die();
+            }
+        }
     }
 
+    public void SetTouchMove(float direction, bool isHeld)
+    {
+        if (direction < 0.0f)
+            m_TouchLeftHeld = isHeld;
+        else
+            m_TouchRightHeld = isHeld;
+    }
+    void FixedUpdate()
+    {
+        if (rb == null)
+            return;
+
+        Vector2 velocity = rb.velocity;
+        velocity.x = h * moveSpeed;
+        if (IsFlying)
+            velocity.y = 0.0f;
+        rb.velocity = velocity;
+
+        // Clamp the player's full sprite bounds to the visible camera area.
+        Vector2 position = rb.position;
+        float scaleFactor = m_OriginalScale.x == 0.0f ? 1.0f :
+            Mathf.Abs(transform.localScale.x / m_OriginalScale.x);
+        float halfWidth = HalfSize.x * scaleFactor;
+        float halfHeight = HalfSize.y * scaleFactor;
+        float minX = CameraResolution.m_ScreenWMin.x + halfWidth;
+        float maxX = CameraResolution.m_ScreenWMax.x - halfWidth;
+        float minY = CameraResolution.m_ScreenWMin.y + halfHeight;
+        float maxY = CameraResolution.m_ScreenWMax.y - halfHeight;
+
+        const float edgeTolerance = 0.01f;
+
+        if (position.x <= minX + edgeTolerance && rb.velocity.x < 0.0f)
+        {
+            position.x = minX;
+            rb.velocity = new Vector2(0.0f, rb.velocity.y);
+        }
+        else if (position.x < minX)
+        {
+            position.x = minX;
+        }
+
+        if (position.x >= maxX - edgeTolerance && rb.velocity.x > 0.0f)
+        {
+            position.x = maxX;
+            rb.velocity = new Vector2(0.0f, rb.velocity.y);
+        }
+        else if (position.x > maxX)
+        {
+            position.x = maxX;
+        }
+
+        if (position.y <= minY + edgeTolerance && rb.velocity.y < 0.0f)
+        {
+            position.y = minY;
+            rb.velocity = new Vector2(rb.velocity.x, 0.0f);
+        }
+        else if (position.y < minY)
+        {
+            position.y = minY;
+        }
+
+        if (position.y >= maxY - edgeTolerance && rb.velocity.y > 0.0f)
+        {
+            position.y = maxY;
+            rb.velocity = new Vector2(rb.velocity.x, 0.0f);
+        }
+        else if (position.y > maxY)
+        {
+            position.y = maxY;
+        }
+
+        if (position != rb.position)
+            rb.position = position;
+    }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        UpdateGroundedState(collision);
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        UpdateGroundedState(collision);
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
         if (collision.gameObject.name == "Tile")
+            isGrounded = false;
+    }
+
+    private void UpdateGroundedState(Collision2D collision)
+    {
+        if (collision.gameObject.name != "Tile" || rb == null || rb.velocity.y > 0.05f)
+            return;
+
+        for (int i = 0; i < collision.contactCount; i++)
         {
-            isJumping = false;
-            jumpCnt = 0;
+            if (collision.GetContact(i).normal.y > 0.5f)
+            {
+                isGrounded = true;
+                isJumping = false;
+                jumpCnt = 0;
+                return;
+            }
         }
     }
 
@@ -146,19 +281,10 @@ public class PlayerCtrl : MonoBehaviour
         {
             if (m_OverlapBlock != coll.gameObject)
             {
-                if (m_SdDuration > 0.0f)
-                {
-                    TakeDamage(0.0f);
-                    HpImageUpdate();
-                }
-
-                m_hp -= 1.0f;
-                HpImageUpdate();
-                if (m_hp < 1.0f) { Die(); }
+                TakeDamage(1.0f);
 
                 m_OverlapBlock = coll.gameObject;
             }
-
 
             Destroy(coll.gameObject);
         }
@@ -170,6 +296,7 @@ public class PlayerCtrl : MonoBehaviour
                 m_hp += 1.0f;
                 if (3.0f <= m_hp)
                     m_hp = 3.0f;
+                m_CurHp = m_hp;
                 HpImageUpdate();
 
                 m_OverlapBlock = coll.gameObject;
@@ -179,21 +306,20 @@ public class PlayerCtrl : MonoBehaviour
 
         else if (coll.tag == "Coin")
         {
-            GameSc_Mgr.Inst.AddCoin();
+            GameSc_Mgr.Inst.AddCoin(IsDouble ? 10 : 5);
             GameSc_Mgr.Inst.AddScore(10);
             Destroy(coll.gameObject);
         }
     }
 
-
-    void HpImageUpdate()    // Ã¼·Â »óÅÂ º¯È­
+    void HpImageUpdate()    // ì²´ë ¥ ?ï¿½íƒœ ë³€??
     {
         float a_CacHp = 0.0f;
 
         for (int ii = 0; ii < m_hpImage.Length; ii++)
         {
             a_CacHp = m_hp - (float)ii;
-            if (a_CacHp < 0.0f) a_CacHp = 0.0f; // ¸¶ÀÌ³Ê½º°¡ ¾È»ı±â°Ô ¿¹¿ÜÃ³¸® ±¸¹®
+            if (a_CacHp < 0.0f) a_CacHp = 0.0f; // ë§ˆì´?ï¿½ìŠ¤ê°€ ?ï¿½ìƒê¸°ê²Œ ?ï¿½ì™¸ì²˜ë¦¬ êµ¬ë¬¸
 
             if (1.0f < a_CacHp) a_CacHp = 1.0f;
 
@@ -205,9 +331,10 @@ public class PlayerCtrl : MonoBehaviour
 
     void Jump()
     {
-        if (jumpCnt < 1)
+        if (jumpCnt < 1 && isGrounded)
         {
             isJumping = true;
+            isGrounded = false;
             jumpCnt++;
             Debug.Log("jumpCtn" + jumpCnt);
             this.animator.SetTrigger("dino_jump");
@@ -215,7 +342,6 @@ public class PlayerCtrl : MonoBehaviour
             rb.AddForce(Vector2.up * this.jumpForce, ForceMode2D.Impulse);
         }
     }
-
 
     void MagnetUpdate()
     {
@@ -237,82 +363,49 @@ public class PlayerCtrl : MonoBehaviour
         }
     }
 
-    void LimitMove()
-    {
-        m_CacCurPos = transform.position;
-
-        if (m_CacCurPos.x < CameraResolution.m_ScreenWMin.x + HalfSize.x)
-            m_CacCurPos.x = CameraResolution.m_ScreenWMin.x + HalfSize.x;
-
-        if (CameraResolution.m_ScreenWMax.x - HalfSize.x < m_CacCurPos.x)
-            m_CacCurPos.x = CameraResolution.m_ScreenWMax.x - HalfSize.x;
-
-        if (m_CacCurPos.y < CameraResolution.m_ScreenWMin.y + HalfSize.y)
-            m_CacCurPos.y = CameraResolution.m_ScreenWMin.y + HalfSize.y;
-
-        if (CameraResolution.m_ScreenWMax.y - HalfSize.y < m_CacCurPos.y)
-            m_CacCurPos.y = CameraResolution.m_ScreenWMax.y - HalfSize.y;
-
-        transform.position = m_CacCurPos;
-
-    }//void LimitMove()
-
-    void FlyUpdate()
-    {
-        float h = 0.0f;
-        float v = 0.0f;
-        float moveSpeed = 4.0f;
-        Vector3 moveDir = Vector3.zero;
-
-        h = Input.GetAxis("Horizontal");
-        v = Input.GetAxis("Vertical");
-
-        if (IsFlying == true)
-        {
-            LimitMove();
-            if (h != 0.0f || v != 0.0f)
-            {
-                moveDir = new Vector3(h, v, 0);
-                if (1.0f < moveDir.magnitude)
-                    moveDir.Normalize();
-
-                transform.position += moveDir * moveSpeed * Time.deltaTime;
-            }
-        }
-    }
-
     public void TakeDamage(float a_Value)
     {
-        if (m_CurHp <= 0.0f)
+        if (m_hp <= 0.0f || a_Value <= 0.0f)
             return;
 
-        if (0.0f < m_SdOnTime)  //½¯µå ½ºÅ³ ¹ßµ¿ Áß ÀÏ ¶§
+        if (0.0f < m_SdOnTime)  //?ï¿½ë“œ ?ï¿½í‚¬ ë°œë™ ï¿½?????
             return;
 
-        m_CurHp -= a_Value;
-
-        if (m_CurHp < 0.0f)
-            m_CurHp = 0.0f;
-
-        if (m_CurHp <= 0.0f)
-            Die();
-    }
-
-    IEnumerator ReviveAfterDelay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-
-        Revive();
+        m_hp = Mathf.Max(0.0f, m_hp - a_Value);
+        m_CurHp = m_hp;
+        HpImageUpdate();
+        if (m_hp <= 0.0f)
+            BeginDeathWindow();
     }
 
     void Revive()
     {
+        m_hp = 3.0f;
         m_CurHp = m_hp;
+        m_IsRevivePending = false;
+        m_ReviveWindowTimer = 0.0f;
+        HpImageUpdate();
+        if (rb != null)
+            rb.velocity = Vector2.zero;
+    }
+
+    void BeginDeathWindow()
+    {
+        bool hasRevive = GlobalValue.m_SkDataList[(int)SkillType.Skill_4].m_CurSkillCount > 0 &&
+                         GlobalValue.m_Bag.Exists(skill => skill.m_SkType == SkillType.Skill_4);
+        if (!hasRevive)
+        {
+            Die();
+            return;
+        }
+
+        m_IsRevivePending = true;
+        m_ReviveWindowTimer = 3.0f;
     }
 
     void Update_Skill()
     {
-        {//---- ½¯µå »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//---- ?ï¿½ë“œ ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_SdOnTime)
             {
                 m_SdOnTime -= Time.deltaTime;
@@ -325,9 +418,9 @@ public class PlayerCtrl : MonoBehaviour
                 if (ShieldObj != null && ShieldObj.activeSelf == true)
                     ShieldObj.SetActive(false);
             }
-        }//---- ½¯µå »óÅÂ ¾÷µ¥ÀÌÆ®
+        }//---- ?ï¿½ë“œ ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        {//--- Magnet »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//--- Magnet ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_Magnet_OnTime)
             {
                 m_Magnet_OnTime -= Time.deltaTime;
@@ -341,29 +434,21 @@ public class PlayerCtrl : MonoBehaviour
             {
                 IsMagnet = false;
             }
-        }//--- Magnet »óÅÂ ¾÷µ¥ÀÌÆ®
+        }//--- Magnet ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        {//---- Giant »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//---- Giant ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_Giant_OnTime)
             {
                 m_Giant_OnTime -= Time.deltaTime;
-                if (GiantObj != null && GiantObj.activeSelf == true)
-                {
-                    GiantObj.SetActive(true);
-                    PlayerObj.SetActive(false);
-                }
+                transform.localScale = m_OriginalScale * 2.0f;
             }
             else
             {
-                if (GiantObj != null && GiantObj.activeSelf == true)
-                {
-                    GiantObj.SetActive(false);
-                    PlayerObj.SetActive(true);
-                }
+                transform.localScale = m_OriginalScale;
             }
-        }//---- Giant »óÅÂ ¾÷µ¥ÀÌÆ®
+        }//---- Giant ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        {//--- Fly »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//--- Fly ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_Fly_OnTime)
             {
                 m_Fly_OnTime -= Time.deltaTime;
@@ -372,14 +457,18 @@ public class PlayerCtrl : MonoBehaviour
                     m_Fly_OnTime = 0.0f;
 
                 IsFlying = true;
+                if (rb != null)
+                    rb.gravityScale = 0.0f;
             }
             else
             {
                 IsFlying = false;
+                if (rb != null)
+                    rb.gravityScale = m_OriginalGravityScale;
             }
-        }//--- Fly »óÅÂ ¾÷µ¥ÀÌÆ®
+        }//--- Fly ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        {//--- ¼Óµµ Áõ°¡ »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//--- ?ï¿½ë„ ì¦ï¿½? ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_Speedup_OnTime)
             {
                 m_Speedup_OnTime -= Time.deltaTime;
@@ -393,9 +482,9 @@ public class PlayerCtrl : MonoBehaviour
             {
                 IsSpeedup = false;
             }
-        }//--- ¼Óµµ Áõ°¡ »óÅÂ ¾÷µ¥ÀÌÆ®
+        }//--- ?ï¿½ë„ ì¦ï¿½? ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        {//--- ´õºíÄÚÀÎ »óÅÂ ¾÷µ¥ÀÌÆ®
+        {//--- ?ï¿½ë¸”ì½”ì¸ ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
             if (0.0f < m_DoubleCoin_OnTime)
             {
                 m_DoubleCoin_OnTime -= Time.deltaTime;
@@ -409,36 +498,41 @@ public class PlayerCtrl : MonoBehaviour
             {
                 IsDouble = false;
             }
-        }//--- ´õºíÄÚÀÎ »óÅÂ ¾÷µ¥ÀÌÆ®
-    }
-    public void UseSkill(SkillType a_SkType)
-    {
-        if (m_CurHp <= 0)
-            return;
+        }//--- ?ï¿½ë¸”ì½”ì¸ ?ï¿½íƒœ ?ï¿½ë°?ï¿½íŠ¸
 
-        if (a_SkType < 0 || SkillType.Skill_Count <= a_SkType)
-            return;
-
-        if (a_SkType == SkillType.Skill_0)   //Ã¼·ÂÈ¸º¹ 1Ä­ È¸º¹
+        if (m_Destroy_OnTime > 0.0f)
         {
-            if (m_hpImage.Length >= 1.0f)
+            m_Destroy_OnTime -= Time.deltaTime;
+            m_DestroyScanTimer -= Time.deltaTime;
+            if (m_DestroyScanTimer <= 0.0f)
             {
-                m_CurHp += 1.0f;
-
-                if (3.0f <= m_hp)
-                {
-                    m_hp = 3.0f;
-                    m_CurHp = m_hp;
-                }
-
-                HpImageUpdate();
+                m_DestroyScanTimer = 0.15f;
+                Collider2D[] nearby = Physics2D.OverlapCircleAll(transform.position + Vector3.right * 2.0f, 2.5f);
+                foreach (Collider2D hit in nearby)
+                    if (hit != null && hit.CompareTag("Obstruction"))
+                        Destroy(hit.gameObject);
             }
         }
+    }
+    public bool UseSkill(SkillType a_SkType)
+    {
+        if (a_SkType < 0 || SkillType.Skill_Count <= a_SkType)
+            return false;
+        if (m_hp <= 0.0f && a_SkType != SkillType.Skill_4)
+            return false;
 
-        else if (a_SkType == SkillType.Skill_1)  //5ÃÊ°£ ½Ã°£ ¹«Àû
+        if (a_SkType == SkillType.Skill_0)   //ì²´ë ¥?ï¿½ë³µ 1ï¿½??ï¿½ë³µ
+        {
+            if (m_hp >= 3.0f) return false;
+            m_hp = Mathf.Min(3.0f, m_hp + 1.0f);
+            m_CurHp = m_hp;
+            HpImageUpdate();
+        }
+
+        else if (a_SkType == SkillType.Skill_1)  //5ì´ˆê°„ ?ï¿½ê°„ ë¬´ì 
         {
             if (0.0f < m_SdOnTime)
-                return;
+                return false;
 
             m_SdOnTime = m_SdDuration;
 
@@ -446,16 +540,14 @@ public class PlayerCtrl : MonoBehaviour
 
         }
 
-        else if (a_SkType == SkillType.Skill_2)  //10ÃÊ°£ ÀÚ¼® 
+        else if (a_SkType == SkillType.Skill_2)  //10ì´ˆê°„ ?ï¿½ì„
         {
-            MagnetUpdate();
-
             if (0.0f < m_Magnet_OnTime)
-                return;
+                return false;
 
             m_Magnet_OnTime = m_MagnetDur;
 
-            // ÀÚ¼® È¿°ú°¡ ½ÃÀÛµÇ¾úÀ½À» ¾Ë¸²
+            // ?ï¿½ì„ ?ï¿½ê³¼ê°€ ?ï¿½ì‘?ï¿½ì—ˆ?ï¿½ì„ ?ï¿½ë¦¼
             IsMagnet = true;
             m_RefCoin = FindObjectOfType<Coin_Ctrl>();
 
@@ -463,83 +555,82 @@ public class PlayerCtrl : MonoBehaviour
 
         }
 
-        else if (a_SkType == SkillType.Skill_3)  //°Å´ëÈ­(8ÃÊ°£ °Å´ëÇØÁö¸é ¹«Àû)
+        else if (a_SkType == SkillType.Skill_3)  //ê±°ï¿½???8ì´ˆê°„ ê±°ï¿½??ï¿½ï¿½?ï¿½?ë¬´ì )
         {
-            Giant_Ctrl a_Gaint = gameObject.GetComponent<Giant_Ctrl>();
-            a_Gaint.GiantUpdate();
-
             if (0.0f < m_Giant_OnTime)
-                return;
+                return false;
 
-            m_Giant_OnTime = m_GiangDur;
+            m_Giant_OnTime = m_GiantDur;
 
-            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Giant_OnTime, m_GiangDur);
+            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Giant_OnTime, m_GiantDur);
         }
 
-        else if (a_SkType == SkillType.Skill_4)  //ºÎÈ°(Ã¼·Â3Ä­À¸·Î ºÎÈ°)
+        else if (a_SkType == SkillType.Skill_4)  //ë¶€??ì²´ë ¥3ì¹¸ìœ¼ï¿½?ë¶€??
         {
-            if (0.0f < m_CurHp)
-                return;
-
-            if (m_CurHp <= 0)
-                StartCoroutine(ReviveAfterDelay(1f));
+            if (m_hp > 0.0f || !m_IsRevivePending)
+                return false;
+            Revive();
             /*
-             * ÇØ´ç ½ºÅ³À» °¡Áö°í µé¾î°¬´Ù¶ó´Â ÆÇÁ¤ÀÌ ÀÖ¾î¾ßÇÑ´Ù.
-             * ÇØ´ç ½ºÅ³ÀÌ ÀÌ¹ø °ÔÀÓ¿¡¼­ ¾È¾²¿´´Ù´Â ÆÇÁ¤ÀÌ ÀÖ¾î¾ßÇÑ´Ù.
-             * Ã¼·ÂÀÌ 0ÀÌ µÇ¾ú´Ù´Â ÆÇÁ¤À» ¹Ş¾Æ¿Í¾ßÇÑ´Ù.
-             * »ç¿ëÇÒ °ÍÀÎÁö¿¡ ´ëÇÑ ¿©ºÎ¸¦ ¹°¾îº¼ °ÍÀÎ°¡.
-             * °ÔÀÓ ÀÏ½ÃÁ¤ÁöµÇ°í 3ÃÊÈÄ¿¡ Ã¼·ÂÀÌ 0ÀÌ µÇ±âÀü »óÈ²¿¡¼­ ÀÌ¾îÁöµµ·Ï ¼³Á¤.
-             * »ç¿ëÇÏÁö ¾Ê´Â´Ù°í ÇÒ ½Ã¿¡´Â Die()¸¦ LoadÇØ¿Â´Ù.
+             * ?ï¿½ë‹¹ ?ï¿½í‚¬??ê°€ì§€ï¿½??ï¿½ì–´ê°”ë‹¤?ï¿½ëŠ” ?ï¿½ì •???ï¿½ì–´?ï¿½í•œ??
+             * ?ï¿½ë‹¹ ?ï¿½í‚¬???ï¿½ë²ˆ ê²Œì„?ï¿½ì„œ ?ï¿½ì“°?ï¿½?ï¿½ëŠ” ?ï¿½ì •???ï¿½ì–´?ï¿½í•œ??
+             * ì²´ë ¥??0???ï¿½ì—ˆ?ï¿½ëŠ” ?ï¿½ì •??ë°›ì•„?ï¿½?ï¿½í•œ??
+             * ?ï¿½ìš©??ê²ƒì¸ì§€???ï¿½???ï¿½ï¿½?ï¿½?ë¬¼ì–´ï¿½?ê²ƒì¸ê°€.
+             * ê²Œì„ ?ï¿½ì‹œ?ï¿½ï¿½??ï¿½ê³  3ì´ˆí›„??ì²´ë ¥??0???ï¿½ê¸°???ï¿½í™©?ï¿½ì„œ ?ï¿½ì–´ì§€?ï¿½ë¡ ?ï¿½ì •.
+             * ?ï¿½ìš©?ï¿½ï¿½? ?ï¿½ëŠ”?ï¿½ê³  ???ï¿½ì—??Die()ï¿½?Load?ï¿½ì˜¨??
              */
         }
 
-        else if (a_SkType == SkillType.Skill_5)  //ÆÄ±«(10ÃÊ°£ ¾ÕÀÇ Àå¾Ö¹° ÆÄ±«)
+        else if (a_SkType == SkillType.Skill_5)  //?ï¿½ê´´(3ì´ˆê°„ ?ï¿½ì˜ ?ï¿½ì• ï¿½??ï¿½ê´´)
         {
-            GameObject a_Clone = Instantiate(m_BombPrefab) as GameObject;
-            a_Clone.transform.position =
-                new Vector3(CameraResolution.m_ScreenWMin.x - 1.0f, 0.0f, 0.0f);
+            if (m_Destroy_OnTime > 0.0f) return false;
+            m_Destroy_OnTime = m_DestroyDur;
+            m_DestroyScanTimer = 0.0f;
+            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Destroy_OnTime, m_DestroyDur);
         }
 
-        else if (a_SkType == SkillType.Skill_6)  //ºñÇà(8ÃÊ°£ ºñÇà,¹«Àû¾Æ´Ô)
+        else if (a_SkType == SkillType.Skill_6)  //ë¹„í–‰(8ì´ˆê°„ ë¹„í–‰,ë¬´ì ?ï¿½ë‹˜)
         {
-            FlyUpdate();
 
             if (0.0f < m_Fly_OnTime)
-                return;
+                return false;
 
             m_Fly_OnTime = m_FlyDur;
+            if (rb != null)
+            {
+                rb.gravityScale = 0.0f;
+                rb.velocity = new Vector2(rb.velocity.x, Mathf.Max(4.0f, jumpForce * 0.5f));
+            }
 
             GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Fly_OnTime, m_FlyDur);
         }
 
-        else if (a_SkType == SkillType.Skill_7)  //¼Óµµ Áõ°¡ (10ÃÊ°£ 2¹è¼Ó)
+        else if (a_SkType == SkillType.Skill_7)  //?ï¿½ë„ ì¦ï¿½? (10ì´ˆê°„ 2ë°°ì†)
         {
             if (0.0f < m_Speedup_OnTime)
-                return;
+                return false;
 
             m_Speedup_OnTime = m_SpeedupDur;
 
-            ObstructionCtrl.Inst.UpdateSpeed(2.0f);
-
-            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Fly_OnTime, m_FlyDur);
+            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Speedup_OnTime, m_SpeedupDur);
         }
 
-        else if (a_SkType == SkillType.Skill_8)  //ÄÚÀÎ È¹µæ½Ã µé¾î¿À´Â ¾ç 2¹è
+        else if (a_SkType == SkillType.Skill_8)  //ì½”ì¸ ?ï¿½ë“???ï¿½ì–´?ï¿½ëŠ” ??2ï¿½?
         {
             if (0.0f < m_DoubleCoin_OnTime)
-                return;
+                return false;
 
             m_DoubleCoin_OnTime = m_DoubleCoin_Dur;
-            GameSc_Mgr.Inst.AddCoin(10);
-
-            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_Fly_OnTime, m_FlyDur);
+            GameSc_Mgr.Inst.SkillCoolMethod(a_SkType, m_DoubleCoin_OnTime, m_DoubleCoin_Dur);
         }
 
+        GlobalValue.m_SkDataList[(int)a_SkType].m_CurSkillCount =
+            Mathf.Max(0, GlobalValue.m_SkDataList[(int)a_SkType].m_CurSkillCount - 1);
+        return true;
     }
 
     void Die()
     {
-        Time.timeScale = 0.0f; //ÀÏ½ÃÁ¤Áö
+        Time.timeScale = 0.0f; //?ï¿½ì‹œ?ï¿½ï¿½?
         GameSc_Mgr.Inst.GameOverFunc();
     }
 }

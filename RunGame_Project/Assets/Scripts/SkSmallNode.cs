@@ -20,6 +20,16 @@ public class SkSmallNode : MonoBehaviour
     void Start()
     {
         Ref_ProductNode = GameObject.Find("SkProductNode");
+
+        if (m_ExceptBtn != null)
+        {
+            m_ExceptBtn.onClick.AddListener(() =>
+            {
+                Store_Mgr storeManager = FindObjectOfType<Store_Mgr>();
+                if (storeManager != null)
+                    storeManager.RemoveSkill(m_SkType);
+            });
+        }
     }
 
     public void InitState(SkillType a_SkType)
@@ -30,9 +40,13 @@ public class SkSmallNode : MonoBehaviour
         m_SkType = a_SkType;
         m_SkIconImg.sprite = GlobalValue.m_SkDataList[(int)a_SkType].m_IconImg;
 
-        m_SkIconImg.GetComponent<RectTransform>().sizeDelta =
-            new Vector2(GlobalValue.m_SkDataList[(int)a_SkType].m_IconSize.x * 135.0f,
-                     GlobalValue.m_SkDataList[(int)a_SkType].m_IconSize.y * 135.0f);
+        m_SkIconImg.preserveAspect = true;
+        RectTransform iconRect = m_SkIconImg.GetComponent<RectTransform>();
+        float iconSize = a_SkType == SkillType.Skill_3 ? 150.0f :
+            (a_SkType == SkillType.Skill_2 ? 130.0f :
+            (a_SkType == SkillType.Skill_8 ? 140.0f : 125.0f));
+        iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+        iconRect.anchoredPosition = Vector2.zero;
 
         m_SkillText.text = GlobalValue.m_SkDataList[(int)a_SkType].m_SkillExp;
     }

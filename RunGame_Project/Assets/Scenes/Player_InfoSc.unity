@@ -1557,6 +1557,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   LobbyBtn: {fileID: 1508567611}
   m_UserCoinTxt: {fileID: 833009460}
+  m_SelectedSkillSlots:
+  - {fileID: 1222489496}
+  - {fileID: 1615411066}
+  - {fileID: 1165079231}
 --- !u!1 &1927399338
 GameObject:
   m_ObjectHideFlags: 0

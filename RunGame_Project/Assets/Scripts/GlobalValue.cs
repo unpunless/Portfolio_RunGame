@@ -18,129 +18,129 @@ public enum SkillType
 
 public class Skill_Info
 {
-    public string m_Name = "";                  //Ä³¸¯ÅÍ ÀÌ¸§
-    public SkillType m_SkType = SkillType.Skill_0;  //Ä³¸¯ÅÍ Å¸ÀÔ
-    public Vector2 m_IconSize = Vector2.one;        //¾ÆÀÌÄÜÀÇ °¡·Î »çÀÌÁî, ¼¼·Î »çÀÌÁî
-    public int m_Price = 30;   //¾ÆÀÌÅÛ ±âº» °¡°İ 
-    public int m_UpPrice = 30; //¾÷±×·¹ÀÌµå °¡°İ, Å¸ÀÔ¿¡ µû¶ó¼­
-    public int m_Level = 0;    //±×Àü¿£ Lock, ·¹º§0 ÀÌ¸é ¾ÆÁ÷ ±¸¸Å ¾ÈµÊ (±¸¸Å°¡ ¿Ï·áµÇ¸é ·¹º§ 1ºÎÅÍ)
-    public int m_CurSkillCount = 0;   //»ç¿ëÇÒ ¼ö ÀÖ´Â ½ºÅ³ Ä«¿îÆ®
-    //public int m_MaxUsable = 1;     //»ç¿ëÇÒ ¼ö ÀÖ´Â ÃÖ´ë ½ºÅ³ Ä«¿îÆ®´Â Level°ú °°´Ù.
-    public string m_SkillExp = "";    //½ºÅ³ È¿°ú ¼³¸í
-    public Sprite m_IconImg = null;   //Ä³¸¯ÅÍ ¾ÆÀÌÅÛ¿¡ »ç¿ëµÉ ÀÌ¹ÌÁö
+    public string m_Name = "";                  //ìºë¦­í„° ì´ë¦„
+    public SkillType m_SkType = SkillType.Skill_0;  //ìºë¦­í„° íƒ€ì…
+    public Vector2 m_IconSize = Vector2.one;        //ì•„ì´ì½˜ì˜ ê°€ë¡œ ì‚¬ì´ì¦ˆ, ì„¸ë¡œ ì‚¬ì´ì¦ˆ
+    public int m_Price = 30;   //ì•„ì´í…œ ê¸°ë³¸ ê°€ê²©
+    public int m_UpPrice = 30; //ì—…ê·¸ë ˆì´ë“œ ê°€ê²©, íƒ€ì…ì— ë”°ë¼ì„œ
+    public int m_Level = 0;    //ê·¸ì „ì—” Lock, ë ˆë²¨0 ì´ë©´ ì•„ì§ êµ¬ë§¤ ì•ˆë¨ (êµ¬ë§¤ê°€ ì™„ë£Œë˜ë©´ ë ˆë²¨ 1ë¶€í„°)
+    public int m_CurSkillCount = 0;   //ì‚¬ìš©í•  ìˆ˜ ìˆëŠ” ìŠ¤í‚¬ ì¹´ìš´íŠ¸
+    //public int m_MaxUsable = 1;     //ì‚¬ìš©í•  ìˆ˜ ìˆëŠ” ìµœëŒ€ ìŠ¤í‚¬ ì¹´ìš´íŠ¸ëŠ” Levelê³¼ ê°™ë‹¤.
+    public string m_SkillExp = "";    //ìŠ¤í‚¬ íš¨ê³¼ ì„¤ëª…
+    public Sprite m_IconImg = null;   //ìºë¦­í„° ì•„ì´í…œì— ì‚¬ìš©ë  ì´ë¯¸ì§€
 
     public void SetType(SkillType a_SkType)
     {
         m_SkType = a_SkType;
 
-        //TODO °¢ ½ºÅ³º° °¡°İ°ú È¿°ú ¼¼ÆÃ
+        //TODO ê° ìŠ¤í‚¬ë³„ ê°€ê²©ê³¼ íš¨ê³¼ ì„¸íŒ…
 
         if (a_SkType == SkillType.Skill_0)
         {
-            m_Name = "È¸º¹";
-            m_IconSize.x = 0.766f;
+            m_Name = "íšŒë³µ";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 30;
             m_UpPrice = 30;
 
-            m_SkillExp = "Ã¼·Â 1Ä­ È¸º¹";
+            m_SkillExp = "ì²´ë ¥ 1ì¹¸ íšŒë³µ";
             m_IconImg = Resources.Load("Image/SkillImg/Heal", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_1)   //¹«Àû
+        else if (a_SkType == SkillType.Skill_1)   //ë¬´ì 
         {
-            m_Name = "¹«Àû";
-            m_IconSize.x = 0.766f;
+            m_Name = "ë¬´ì ";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 100;
             m_UpPrice = 100;
 
-            m_SkillExp = "5ÃÊ°£ ¹«Àû";
+            m_SkillExp = "5ì´ˆê°„ ë¬´ì ";
             m_IconImg = Resources.Load("Image/SkillImg/Invincibility", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_2)   //ÀÚ¼®
+        else if (a_SkType == SkillType.Skill_2)   //ìì„
         {
-            m_Name = "ÀÚ¼®";
-            m_IconSize.x = 0.766f;
+            m_Name = "ìì„";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 20;
             m_UpPrice = 20;
 
-            m_SkillExp = "10ÃÊ°£ ÄÚÀÎÀ» ²ø¾îµéÀÎ´Ù";
+            m_SkillExp = "10ì´ˆê°„ ì½”ì¸ì„ ëŒì–´ë“¤ì¸ë‹¤";
             m_IconImg = Resources.Load("Image/SkillImg/Magnet", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_3)   //°Å´ëÈ­
+        else if (a_SkType == SkillType.Skill_3)   //ê±°ëŒ€í™”
         {
-            m_Name = "°Å´ëÈ­";
-            m_IconSize.x = 0.766f;
+            m_Name = "ê±°ëŒ€í™”";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 200;
             m_UpPrice = 200;
 
-            m_SkillExp = "10ÃÊ°£ °Å´ëÇØÁø´Ù.";
+            m_SkillExp = "10ì´ˆê°„ ê±°ëŒ€í•´ì§„ë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Gigantic", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_4)   //ºÎÈ°
+        else if (a_SkType == SkillType.Skill_4)   //ë¶€í™œ
         {
-            m_Name = "ºÎÈ°";
-            m_IconSize.x = 0.766f;
+            m_Name = "ë¶€í™œ";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 500;
             m_UpPrice = 500;
 
-            m_SkillExp = "Ã¼·Â3Ä­À¸·Î ºÎÈ°ÇÑ´Ù.";
+            m_SkillExp = "ì²´ë ¥3ì¹¸ìœ¼ë¡œ ë¶€í™œí•œë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Revive", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_5)   //ÆÄ±«
+        else if (a_SkType == SkillType.Skill_5)   //íŒŒê´´
         {
-            m_Name = "ÆÄ±«";
-            m_IconSize.x = 0.766f;
+            m_Name = "íŒŒê´´";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 100;
             m_UpPrice = 100;
 
-            m_SkillExp = "10ÃÊ°£ ¾ÕÀÇ Àå¾Ö¹°À» ÆÄ±«ÇÑ´Ù.";
+            m_SkillExp = "3ì´ˆê°„ ì•ì˜ ì¥ì• ë¬¼ì„ íŒŒê´´í•œë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Destroyer", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_6)   //ºñÇà
+        else if (a_SkType == SkillType.Skill_6)   //ë¹„í–‰
         {
-            m_Name = "ºñÇà";
-            m_IconSize.x = 0.766f;
+            m_Name = "ë¹„í–‰";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 150;
             m_UpPrice = 150;
 
-            m_SkillExp = "10ÃÊ°£ ºñÇàÇÑ´Ù.";
+            m_SkillExp = "10ì´ˆê°„ ë¹„í–‰í•œë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Flying", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_7)   //¼Óµµ Áõ°¡
+        else if (a_SkType == SkillType.Skill_7)   //ì†ë„ ì¦ê°€
         {
-            m_Name = "¼Óµµ Áõ°¡";
-            m_IconSize.x = 0.766f;
+            m_Name = "ì†ë„ ì¦ê°€";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 120;
             m_UpPrice = 120;
 
-            m_SkillExp = "10ÃÊ°£ »¡¶óÁø´Ù.";
+            m_SkillExp = "10ì´ˆê°„ ë¹¨ë¼ì§„ë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Speed_Up", typeof(Sprite)) as Sprite;
         }
-        else if (a_SkType == SkillType.Skill_8)   //ÄÚÀÎ 2¹è
+        else if (a_SkType == SkillType.Skill_8)   //ì½”ì¸ 2ë°°
         {
-            m_Name = "´õºí ÄÚÀÎ";
-            m_IconSize.x = 0.766f;
+            m_Name = "ë”ë¸” ì½”ì¸";
+            m_IconSize.x = 1.0f;
             m_IconSize.y = 1.0f;
 
             m_Price = 80;
             m_UpPrice = 80;
 
-            m_SkillExp = "10ÃÊ°£ ÄÚÀÎ È¹µæ½Ã 2¹è·Î µé¾î¿Â´Ù.";
+            m_SkillExp = "10ì´ˆê°„ ì½”ì¸ íšë“ì‹œ 2ë°°ë¡œ ë“¤ì–´ì˜¨ë‹¤.";
             m_IconImg = Resources.Load("Image/SkillImg/Double_Coin", typeof(Sprite)) as Sprite;
         }
     }
@@ -163,12 +163,11 @@ public class GlobalValue
     {
         if (m_SkDataList.Count <= 0)
         {
-            Skill_Info a_SkItemNd;
-            for (int ii = 0; ii < (int)SkillType.Skill_Count; ii++)
+            for (int i = 0; i < (int)SkillType.Skill_Count; i++)
             {
-                a_SkItemNd = new Skill_Info();
-                a_SkItemNd.SetType((SkillType)ii);
-                m_SkDataList.Add(a_SkItemNd);
+                Skill_Info skill = new Skill_Info();
+                skill.SetType((SkillType)i);
+                m_SkDataList.Add(skill);
             }
         }
 
@@ -176,38 +175,64 @@ public class GlobalValue
         g_BestScore = PlayerPrefs.GetInt("BestScore", 0);
         g_UserCoin = PlayerPrefs.GetInt("UserCoin", 100000000);
 
-        #region ¾ÆÀÌÅÛ ·ÎµùÇÏ±â...
-        string a_KeyBuff = "";
-        for (int ii = 0; ii < (int)SkillType.Skill_Count; ii++)
+        for (int i = 0; i < m_SkDataList.Count; i++)
         {
-            if (m_SkDataList.Count <= ii)
-                continue;
-
-            a_KeyBuff = string.Format("Skill_Item_{0}", ii);
-            m_SkDataList[ii].m_Level = PlayerPrefs.GetInt(a_KeyBuff, 0);
-
-            //m_SkDataList[ii].m_Level = 3;   //<--Å×½ºÆ®¸¦ À§ÇØ ¸¸·¦À¸·Î ½ÃÀÛ
+            string key = string.Format("Skill_Item_{0}", i);
+            m_SkDataList[i].m_Level = PlayerPrefs.GetInt(key, 0);
+            m_SkDataList[i].m_CurSkillCount = 0;
         }
-        #endregion ¾ÆÀÌÅÛ ·ÎµùÇÏ±â...
 
-        string a_selBuff = "";
-        for (int ii = 0; ii < 3; ii++)
+        m_Bag.Clear();
+        m_SelectedSkills.Clear();
+        for (int slot = 0; slot < 3; slot++)
         {
-            if (m_Bag.Count <= ii)
+            int skillIndex = PlayerPrefs.GetInt(string.Format("SelectedSkill_{0}", slot), -1);
+            if (skillIndex < 0 || skillIndex >= m_SkDataList.Count)
                 continue;
 
-            a_selBuff = string.Format("Skill_Item_{0}", ii);
-            m_Bag[ii].m_Level = PlayerPrefs.GetInt(a_selBuff, 0);
+            Skill_Info skill = m_SkDataList[skillIndex];
+            if (skill.m_Level <= 0 || m_Bag.Contains(skill))
+                continue;
+
+            m_Bag.Add(skill);
+            m_SelectedSkills.Add(skill.m_SkType);
         }
     }
 
-    public static void SelectedSkill(SkillType selectedType)
+    public static bool SelectedSkill(SkillType selectedType)
     {
-        Skill_Info selectedSkill = m_SkDataList.Find(sk => sk.m_SkType == selectedType);
-        if (selectedSkill != null && !m_Bag.Contains(selectedSkill))
-        {
-            m_Bag.Add(selectedSkill);
-        }
+        if (selectedType < SkillType.Skill_0 || selectedType >= SkillType.Skill_Count)
+            return false;
+
+        Skill_Info skill = m_SkDataList[(int)selectedType];
+        if (skill.m_Level <= 0 || m_Bag.Contains(skill) || m_Bag.Count >= 3)
+            return false;
+
+        m_Bag.Add(skill);
+        m_SelectedSkills.Add(selectedType);
+        SaveSelectedSkills();
+        return true;
     }
 
+    public static bool RemoveSelectedSkill(SkillType selectedType)
+    {
+        Skill_Info skill = m_SkDataList.Find(item => item.m_SkType == selectedType);
+        if (skill == null || !m_Bag.Remove(skill))
+            return false;
+
+        m_SelectedSkills.Remove(selectedType);
+        SaveSelectedSkills();
+        return true;
+    }
+
+    private static void SaveSelectedSkills()
+    {
+        for (int slot = 0; slot < 3; slot++)
+        {
+            int skillIndex = slot < m_Bag.Count ? (int)m_Bag[slot].m_SkType : -1;
+            PlayerPrefs.SetInt(string.Format("SelectedSkill_{0}", slot), skillIndex);
+        }
+
+        PlayerPrefs.Save();
+    }
 }

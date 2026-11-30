@@ -6,7 +6,7 @@ using System.Linq;
 
 public class SkProductNode : MonoBehaviour
 {
-    [HideInInspector] public SkillType m_SkType = SkillType.Skill_Count; //√ ±‚»≠
+    [HideInInspector] public SkillType m_SkType = SkillType.Skill_Count; //Ï¥àÍ∏∞??
 
     public Text m_LevelText;
     public Image m_SkIconImg;
@@ -51,11 +51,29 @@ public class SkProductNode : MonoBehaviour
             return;
 
         m_SkType = a_SkType;
+        if (BuyBtn != null)
+        {
+            RectTransform buttonRect = BuyBtn.GetComponent<RectTransform>();
+            buttonRect.sizeDelta = new Vector2(150.0f, 38.0f);
+            buttonRect.anchoredPosition = new Vector2(0.0f, 127.0f);
+        }
         m_SkIconImg.sprite = GlobalValue.m_SkDataList[(int)a_SkType].m_IconImg;
 
-        m_SkIconImg.GetComponent<RectTransform>().sizeDelta =
-            new Vector2(GlobalValue.m_SkDataList[(int)a_SkType].m_IconSize.x * 135.0f,
-                     GlobalValue.m_SkDataList[(int)a_SkType].m_IconSize.y * 135.0f);
+        m_SkIconImg.preserveAspect = true;
+            RectTransform iconRect = m_SkIconImg.GetComponent<RectTransform>();
+            float iconSize = a_SkType == SkillType.Skill_3 ? 150.0f :
+                (a_SkType == SkillType.Skill_2 ? 125.0f :
+                (a_SkType == SkillType.Skill_8 ? 135.0f : 115.0f));
+            iconRect.sizeDelta = new Vector2(iconSize, iconSize);
+
+        if (m_BuyText != null)
+        {
+            m_BuyText.resizeTextForBestFit = true;
+            m_BuyText.resizeTextMinSize = 14;
+            m_BuyText.resizeTextMaxSize = 20;
+            m_BuyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            m_BuyText.verticalOverflow = VerticalWrapMode.Truncate;
+        }
 
         m_SkillText.text = GlobalValue.m_SkDataList[(int)a_SkType].m_SkillExp;
     }
@@ -64,12 +82,15 @@ public class SkProductNode : MonoBehaviour
     {
         m_LevelText.text = a_Lv.ToString() + "/3";
 
+        if (SelectBtn != null)
+            SelectBtn.interactable = a_Lv > 0;
+
         if (a_Lv <= 0)
-            m_BuyText.text = a_Price.ToString() + " ∞ÒµÂ";
+            m_BuyText.text = a_Price.ToString() + " Í≥®Îìú";
         else
         {
             int a_CacPrice = a_Price + (a_Price * (a_Lv - 1));
-            m_BuyText.text = "Up " + a_CacPrice.ToString() + " ∞ÒµÂ";
+            m_BuyText.text = "Up " + a_CacPrice.ToString() + " Í≥®Îìú";
         }
     }
 }
